@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python venv simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F2F5F4;--sf:#FFFFFF;--ink:#13222B;--mute:#566870;--line:#D3DDDB;--acc:#0B7A75;--okbg:#DCEFEC;--okink:#0A5C58;--badbg:#F9DEDA;--badink:#9B2C20;--tbg:#13222B;--tink:#E6EEEC;--tdim:#8FA3A8;--tpr:#5FD3C6;--terr:#F2A79D;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1719;--sf:#162226;--ink:#E4ECEA;--mute:#92A5A9;--line:#2A3B40;--acc:#5FD3C6;--okbg:#17383A;--okink:#8FE3D8;--badbg:#3E1D19;--badink:#F2A79D;--tbg:#0A1113}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1719;--sf:#162226;--ink:#E4ECEA;--mute:#92A5A9;--line:#2A3B40;--acc:#5FD3C6;--okbg:#17383A;--okink:#8FE3D8;--badbg:#3E1D19;--badink:#F2A79D;--tbg:#0A1113}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:28px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+h2{font-size:14px;font-weight:500;color:var(--mute);margin:0 0 8px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.term{background:var(--tbg);color:var(--tink);border-radius:10px;overflow:hidden;margin:0 0 12px}
+.th{font-size:12px;color:var(--tdim);padding:8px 14px;border-bottom:1px solid #2a3b40}
+.tb{font:14px/1.6 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.tb .pr{color:var(--tpr)}.tb .e{color:var(--terr)}.tb .d{color:var(--tdim)}
+.ir{display:flex;gap:8px;align-items:center;padding:0 14px 12px;font:14px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.ir .pr{color:var(--tpr);white-space:nowrap}
+.ir input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid #2a3b40;color:var(--tink);font:inherit;padding:4px 2px;outline:0}
+.ir input:focus-visible{border-bottom-color:var(--tpr)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+button{font:inherit;font-size:13px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.next{background:var(--okbg);color:var(--okink);border-color:var(--acc)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+.row{font:13px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;padding:5px 10px;border-radius:6px;margin:0 0 4px;background:var(--bg);word-break:break-all}
+.row.ok{background:var(--okbg);color:var(--okink)}.row.bad{background:var(--badbg);color:var(--badink)}.row.mu{color:var(--mute)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.st{font-size:12px;text-align:center;padding:8px 4px;border-radius:6px;background:var(--bg);color:var(--mute);border:1px solid transparent}
+.st.ok{background:var(--okbg);color:var(--okink);border-color:var(--acc)}.st.bad{background:var(--badbg);color:var(--badink);border-color:var(--badink)}
+#note{margin:0;min-height:48px}
+.rs{float:right;font-size:12px}
+.chk{display:block;font-size:14px;margin:0 0 12px;color:var(--mute)}
+.chk input{margin-right:8px}
+h1.s2{font-size:22px;margin-top:32px}
+#go{margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Python simulator: venv and CPython</h1>
+<p class="sub">Type commands or tap the chips, in any order. See how PATH, the project folder, and Python’s import search react to each one.</p>
+<div class="grid">
+<section aria-label="Terminal">
+<div class="term"><div class="th">bash, ~/proj</div>
+<div class="tb" id="tb" role="log" aria-live="polite"></div>
+<div class="ir"><span class="pr" id="pp">$</span><input id="in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command" placeholder="Type a command and press Enter"></div></div>
+<p class="hint" id="nx"></p>
+<div class="chips" id="chips"></div>
+<div class="card"><h2>What just happened</h2><p id="note">Run a command to see what it does.</p></div>
+</section>
+<section aria-label="State">
+<div class="card"><h2>PATH, searched left to right</h2><div id="path"></div></div>
+<div class="card"><h2>Project folder</h2><div id="tree"></div></div>
+<div class="card"><h2>Last run of app.py</h2><div class="pipe" id="pipe"></div><div id="imp"></div></div>
+<button class="rs" id="rs">Reset</button>
+</section>
+</div>
+<section aria-label="Python versus CPython">
+<h1 class="s2">Python vs CPython</h1>
+<p class="sub">Python is the language. An implementation is the program that runs it. Pick one and run the same code on it.</p>
+<div class="grid">
+<div>
+<div class="term"><div class="th">app.py, identical for every implementation</div><div class="tb" id="code" style="height:auto"></div></div>
+<label class="chk"><input type="checkbox" id="np">Add import numpy, which needs C extensions</label>
+<div class="chips" id="impl"></div>
+<button class="next" id="go">Run the same code</button>
+</div>
+<div>
+<div class="card"><h2>Execution path</h2><div class="pipe" id="ipipe"></div><div id="iout"></div></div>
+<div class="card"><h2>About this implementation</h2><div id="ifacts"></div></div>
+</div>
+</div>
+</section>
+</main>
+<script>
+var CMDS=["which python","python -m venv venv","source venv/bin/activate","pip install requests","python app.py","deactivate"];
+var H="/home/you/proj",st,out,hist=[],hi=0,tm=[];
+function init(){st={venv:false,act:false,pk:false,run:null,stage:0,err:false};out=[];note="Run a command to see what it does.";tm.forEach(clearTimeout);tm=[];draw()}
+var note="";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function nextCmd(){return !st.venv?CMDS[1]:!st.act?CMDS[2]:!st.pk?CMDS[3]:CMDS[4]}
+function play(ok){
+ var steps=ok?[1,2,3,4]:[1,2,3],still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ tm.forEach(clearTimeout);tm=[];
+ steps.forEach(function(n,i){var f=function(){st.stage=n;st.err=!ok&&n===3;draw()};if(still)f();else tm.push(setTimeout(f,380*i))})}
+function exec(raw){
+ var c=raw.trim().replace(/\s+/g," ");if(!c)return;
+ var p=st.act?"(venv) $":"$",o=[],k=c.replace(/^python3\b/,"python").replace(/^pip3\b/,"pip");
+ if(hist[hist.length-1]!==c)hist.push(c);hi=hist.length;
+ if(k==="which python"){o=[[st.act?H+"/venv/bin/python":"/usr/bin/python3"]];note="The shell checks each PATH folder from left to right and returns the first python it finds."}
+ else if(k==="python -m venv venv"){if(st.venv){note="A venv folder already exists, so nothing changes."}else{st.venv=true;note="Creates venv/ with its own interpreter, pip, and an empty site-packages. PATH is unchanged, so nothing is active yet."}}
+ else if(k==="source venv/bin/activate"||k===". venv/bin/activate"){if(!st.venv){o=[["bash: venv/bin/activate: No such file or directory","e"]];note="There is nothing to activate yet. Create the venv first."}else{st.act=true;note="Activation only puts venv/bin at the front of PATH. That is why python now means the venv’s python."}}
+ else if(k==="pip install requests"){if(!st.act){o=[["error: externally-managed-environment","e"],["Use a virtual environment instead.","d"]];note="Modern Linux distros block pip on the system Python (PEP 668). Activate a venv and install there."}else{st.pk=true;o=[["Successfully installed certifi charset-normalizer idna requests urllib3"]];note="pip now runs from venv/bin, so packages land in this venv’s site-packages only."}}
+ else if(k==="python app.py"){var ok=st.act&&st.pk;
+  st.run={ok:ok,rows:[["sys.modules cache","mu"],["Script folder (proj/)","mu"],["Standard library","mu"],[st.act?"venv site-packages":"System site-packages",ok?"ok":"mu"]]};
+  o=ok?[["200"]]:[["Traceback (most recent call last):","e"],["ModuleNotFoundError: No module named 'requests'","e"]];
+  note=ok?"Python compiled app.py to bytecode, ran it in the virtual machine, and found requests in the venv’s site-packages.":st.act?"The venv is active, but requests isn’t installed in it yet. Run pip install requests.":"The system Python has no requests, and it can’t see the venv’s packages while the venv is inactive.";
+  play(ok)}
+ else if(k==="deactivate"){if(st.act){st.act=false;note="PATH is restored. python is the system interpreter again, and the venv folder stays on disk."}else{o=[["bash: deactivate: command not found","e"]];note="deactivate only exists while a venv is active."}}
+ else if(k==="clear"){out=[];draw();return}
+ else{o=[["bash: "+c.split(" ")[0]+": command not found","e"]];note="Try one of the chips below the terminal."}
+ out.push({p:p,c:c,o:o});draw()}
+function row(t,c){return '<div class="row '+(c||"")+'">'+t+'</div>'}
+function draw(){
+ var tb=document.getElementById("tb");
+ tb.innerHTML=out.length?out.map(function(e){return '<div><span class="pr">'+e.p+'</span> '+esc(e.c)+'</div>'+e.o.map(function(l){return '<div class="'+(l[1]||"")+'">'+esc(l[0])+'</div>'}).join("")}).join(""):'<div class="d">Try the highlighted command below.</div>';
+ tb.scrollTop=tb.scrollHeight;
+ document.getElementById("pp").textContent=st.act?"(venv) $":"$";
+ var n=nextCmd();document.getElementById("nx").innerHTML="Suggested next command: <code>"+n+"</code>";
+ document.getElementById("chips").innerHTML=CMDS.map(function(c){return '<button class="'+(c===n?"next":"")+'" data-c="'+c+'">'+c+'</button>'}).join("");
+ document.getElementById("note").textContent=note;
+ var d=(st.act?[[H+"/venv/bin",1]]:[]).concat([["/usr/local/bin",0],["/usr/bin",st.act?0:1]]);
+ document.getElementById("path").innerHTML=d.map(function(x,j){return row((j+1)+"  "+x[0]+(x[1]?"   python found":""),x[1]?"ok":"")}).join("");
+ var t=[row("proj/"),row("&nbsp;&nbsp;app.py")];
+ if(st.venv){t.push(row("&nbsp;&nbsp;venv/"),row("&nbsp;&nbsp;&nbsp;&nbsp;bin/ python, pip"),row("&nbsp;&nbsp;&nbsp;&nbsp;pyvenv.cfg"),row("&nbsp;&nbsp;&nbsp;&nbsp;lib/site-packages/"+(st.pk?"":" (empty)"),st.pk?"ok":""));
+  if(st.pk)t.push(row("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;requests, urllib3, idna, certifi","ok"))}
+ document.getElementById("tree").innerHTML=t.join("");
+ var L=["Read source","Compile to bytecode","Run in the VM","Print result"];
+ document.getElementById("pipe").innerHTML=L.map(function(l,j){var c=j<st.stage?((st.err&&j===2)?"bad":"ok"):"";return '<div class="st '+c+'">'+l+'</div>'}).join("");
+ document.getElementById("imp").innerHTML=st.run?st.run.rows.map(function(r,j){return row((j+1)+"  "+r[0]+(r[1]==="ok"?"   found requests":"   miss"),r[1])}).join("")+(st.run.ok?"":row("ModuleNotFoundError","bad")):row("Run python app.py to see where Python looks for requests.","mu")}
+document.getElementById("chips").addEventListener("click",function(e){var c=e.target.getAttribute&&e.target.getAttribute("data-c");if(c)exec(c)});
+var inp=document.getElementById("in");
+inp.addEventListener("keydown",function(e){
+ if(e.key==="Enter"){exec(inp.value);inp.value=""}
+ else if(e.key==="ArrowUp"&&hist.length){hi=Math.max(0,hi-1);inp.value=hist[hi];e.preventDefault()}
+ else if(e.key==="ArrowDown"&&hist.length){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||"";e.preventDefault()}});
+var IM=[
+{n:"CPython",s:["Read source","Compile to bytecode","CPython VM (C)","Result"],f:[["Written in","C"],["Compiles to","CPython bytecode, cached as .pyc"],["Runs on","Your OS directly"],["Strength","Reference behavior, every library works"],["Watch for","The GIL: one thread runs Python code at a time"]],np:["ok","numpy imports normally."]},
+{n:"PyPy",s:["Read source","Compile to bytecode","VM with JIT","Result"],f:[["Written in","RPython, a subset of Python"],["Compiles to","Bytecode, then machine code for hot loops"],["Runs on","Your OS directly"],["Strength","Often faster on long-running pure Python"],["Watch for","C extensions go through a slower compatibility layer"]],np:["ok","numpy works through a compatibility layer and may run slower."]},
+{n:"Jython",s:["Read source","Compile to JVM bytecode","Java VM","Result"],f:[["Written in","Java"],["Compiles to","Java .class files"],["Runs on","The JVM"],["Strength","Can import Java classes"],["Watch for","Lags behind current Python versions, no C extensions"]],np:["bad","ImportError: CPython C extensions can’t load on the JVM."]},
+{n:"MicroPython",s:["Read source","Compile to bytecode","Tiny VM (C)","Result"],f:[["Written in","C"],["Compiles to","Compact bytecode"],["Runs on","Microcontrollers with kilobytes of RAM"],["Strength","Python on tiny hardware"],["Watch for","Trimmed standard library, no numpy"]],np:["bad","ImportError: no module named 'numpy'"]}];
+var sel=0,ist=0,ires=null,tm2=[];
+function drawI(){
+ var im=IM[sel],useNp=document.getElementById("np").checked;
+ document.getElementById("code").textContent=(useNp?"import numpy\n":"")+"total = 0\nfor i in range(3):\n    total += i\nprint(total)";
+ document.getElementById("impl").innerHTML=IM.map(function(m,j){return '<button class="'+(j===sel?"next":"")+'" data-i="'+j+'">'+m.n+'</button>'}).join("");
+ document.getElementById("ipipe").innerHTML=im.s.map(function(l,j){var c=j<ist?((ires&&!ires.ok&&j===2)?"bad":"ok"):"";return '<div class="st '+c+'">'+l+'</div>'}).join("");
+ document.getElementById("iout").innerHTML=!ires?row("Press Run the same code.","mu"):ires.ok?row("3","ok")+(useNp?row(im.np[1],"mu"):"")+row("Same code, same result. Only the engine changed.","mu"):row("Traceback (most recent call last):","bad")+row(im.np[1],"bad");
+ document.getElementById("ifacts").innerHTML=im.f.map(function(x){return row(x[0]+": "+x[1])}).join("")}
+function runI(){
+ var im=IM[sel],useNp=document.getElementById("np").checked,ok=!(useNp&&im.np[0]==="bad"),steps=ok?[1,2,3,4]:[1,2,3],still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ tm2.forEach(clearTimeout);tm2=[];ires={ok:ok};ist=0;
+ steps.forEach(function(n,i){var f=function(){ist=n;drawI()};if(still)f();else tm2.push(setTimeout(f,380*i))});
+ if(!steps.length)drawI()}
+function resetI(){tm2.forEach(clearTimeout);tm2=[];ist=0;ires=null;drawI()}
+document.getElementById("impl").addEventListener("click",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-i");if(i!==null&&i!==undefined){sel=+i;resetI()}});
+document.getElementById("np").addEventListener("change",resetI);
+document.getElementById("go").onclick=runI;
+document.getElementById("rs").onclick=function(){init();resetI()};
+init();drawI();
+</script>
+</body>
+</html>
